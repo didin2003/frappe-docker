@@ -1,0 +1,132 @@
+pipeline {
+    agent any
+
+    options { disableConcurrentBuilds() }
+
+    triggers {
+        GenericTrigger(
+            genericVariables: [
+                [key: 'APP_NAME', value: '$.repository.name'],
+                [key: 'REF',      value: '$.ref']
+            ],
+            token: 'frappe-build',
+            causeString: 'Push to $APP_NAME',
+            regexpFilterText: '$REF',
+            regexpFilterExpression: '^refs/heads/(main|Dev)$'   // set to the branches you build from
+        )
+    }
+
+    environment {
+        DOCKER_REGISTRY = 'didin8080'
+        IMAGE_TAG       = "${BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Clean Workspace') { steps { cleanWs() } }
+        stage('Checkout')        { steps { checkout scm } }
+
+        stage('Detect benches') {
+            steps {
+                script {
+                    def out = sh(returnStdout: true, script: '''
+                        for f in bench-apps/*.json; do
+                          if jq -e --arg app "$APP_NAME" \
+                               'any(.[]; .url | test("/" + $app + "(\\\\.git)?$"))' "$f" >/dev/null; then
+                            basename "$f" .json
+                          fi
+                        done
+                    ''').trim()
+
+                    if (!out) {
+                        currentBuild.result = 'NOT_BUILT'
+                        error("${APP_NAME} is not part of any bench")
+                    }
+                    env.AFFECTED = out
+                    echo "Affected benches: ${out.replace('\n', ', ')}"
+                }
+            }
+        }
+
+        stage('Build and Push') {
+            steps {
+                script {
+                    def jobs = [:]
+                    env.AFFECTED.split('\n').each { bench ->
+                        jobs[bench] = {
+                            stage("build-${bench}") {
+                                withCredentials([
+                                    usernamePassword(credentialsId: 'github-bizaxl',
+                                        usernameVariable: 'GITHUB_USERNAME', passwordVariable: 'GITHUB_TOKEN'),
+                                    usernamePassword(credentialsId: 'dockerhub-credentials',
+                                        usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_TOKEN')
+                                ]) {
+                                    sh """
+                                        set -e
+                                        IMAGE=${DOCKER_REGISTRY}/frappe-${bench}:${IMAGE_TAG}
+
+                                        docker buildx build \\
+                                          --no-cache \\
+                                          --progress=plain \\
+                                          --secret id=apps_json,src=bench-apps/${bench}.json \\
+                                          --secret id=github_token,env=GITHUB_TOKEN \\
+                                          -f images/custom/Containerfile \\
+                                          -t \$IMAGE \\
+                                          .
+
+                                        echo "\$DOCKER_TOKEN" | docker login -u "\$DOCKER_USERNAME" --password-stdin
+                                        docker push \$IMAGE
+                                        docker logout
+                                    """
+                                }
+                            }
+                        }
+                    }
+                    parallel jobs
+                }
+            }
+        }
+
+        stage('Update Helm Image') {
+            steps {
+                lock('gitops-dev-push') {
+                    withCredentials([usernamePassword(credentialsId: 'git-cred',
+                                     usernameVariable: 'GIT_USERNAME', passwordVariable: 'GIT_TOKEN')]) {
+                        sh '''
+                            set -e
+                            rm -rf frappe-helm
+                            git clone https://github.com/didin2003/frappe-helm.git
+                            cd frappe-helm/erpnext/
+
+                            for bench in $AFFECTED; do
+                              f="values-${bench}.yaml"
+                              echo "Updating $f to ${IMAGE_TAG}"
+                              awk -v tag="${IMAGE_TAG}" '
+                                /^[[:space:]]*tag:/ { sub(/:.*/, ": \\"" tag "\\"") }
+                                { print }
+                              ' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+                              git add "$f"
+                            done
+
+                            git config user.name  "Didin PG"
+                            git config user.email "didinpg8080@gmail.com"
+                            git commit -m "ci: ${APP_NAME} -> $(echo $AFFECTED | tr ' ' ',') tag ${IMAGE_TAG}"
+                            git pull --rebase origin main
+                            git push origin main
+                        '''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker image prune -f || true'
+            emailext attachLog: true,
+                subject: "${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.APP_NAME})",
+                body: "Benches: ${env.AFFECTED}<br>URL: ${env.BUILD_URL}",
+                to: 'didinpg8080@gmail.com',
+                mimeType: 'text/html'
+        }
+    }
+}

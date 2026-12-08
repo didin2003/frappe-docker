@@ -1,0 +1,11 @@
+# Apps that exist in every bench. A change to any of these rebuilds ALL benches.
+# frappe is listed here only for the router; it is NOT in bench-apps/*.json.
+common_apps: [frappe, erpnext, hrms, payments]
+
+# Bench-specific apps only (do not repeat the common apps here).
+benches:
+  school:      [biz_school, biz_billing, biz_canteen, biz_hostel]
+  hospital:    [biz_hospital, biz_pharma]
+  retail:      [biz_pharma, biz_cakeshop]
+  hospitality: [biz_hospitality, biz_homestay]
+  # add the remaining 12 benches here in the same format
