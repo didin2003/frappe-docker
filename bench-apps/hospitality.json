@@ -1,0 +1,50 @@
+[
+  {
+    "url": "https://github.com/bizaxl/erpnext.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/hrms.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/payments.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_hospitality.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/onboarding.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/india_compliance.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_pos.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_billing.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/frappe_watsapp.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/bizocr.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_fnb.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_leisure.git",
+    "branch": "main"
+  }
+]

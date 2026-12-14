@@ -1,0 +1,46 @@
+[
+  {
+    "url": "https://github.com/bizaxl/erpnext.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/payments.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_cafe.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/onboarding.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/india_compliance.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_pos.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/telephony.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_print.git",
+    "branch": "feat/print-relay"
+  },
+  {
+    "url": "https://github.com/bizaxl/print_designer.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/helpdesk.git",
+    "branch": "main"
+  },
+  {
+    "url": "https://github.com/bizaxl/biz_pharma.git",
+    "branch": "stable/0.78"
+  }
+]
