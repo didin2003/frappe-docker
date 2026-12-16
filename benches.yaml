@@ -4,6 +4,6 @@ common_apps: [frappe, erpnext, payments, onboarding, biz_pos, india_compliance]
 
 # Bench-specific apps only (do not repeat the common apps).
 benches:
-  hospital:    [healthcare, hrms, biz_hospital, biz_pharma]
-  retail:      [print_designer, telephony, helpdesk, biz_cafe, biz_print, biz_pharma]
-  hospitality: [hrms, frappe_whatsapp, bizocr, biz_billing, biz_fnb, biz_leisure, biz_hospitality]
+  hospital:    [marley, hrms, biz_hospital, biz_pharma]
+  retail:      [print_designer, telephony, Help-desk, biz_cafe, biz_print, biz_pharma]
+  hospitality: [hrms, frappe_whatsapp, biz_ocr, biz_billing, biz_fnb, biz_leisure, biz_hospitality]

@@ -1,35 +1,35 @@
 [
   {
-    "url": "https://github.com/bizaxl/erpnext.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/erpnext.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/payments.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/payments.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_cafe.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_cafe.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/onboarding.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/onboarding.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/india_compliance.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/india_compliance.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_pos.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_pos.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/telephony.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/telephony.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_print.git",
-    "branch": "feat/print-relay"
+    "url": "https://github.com/bizinternal/biz_print.git",
+    "branch": "jenkins"
   },
   {
     "url": "https://github.com/bizaxl/print_designer.git",

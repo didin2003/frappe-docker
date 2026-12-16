@@ -1,38 +1,38 @@
 [
   {
-    "url": "https://github.com/bizaxl/erpnext.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/erpnext.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/hrms.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/hrms.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/payments.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/payments.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/healthcare.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/healthcare.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/onboarding.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/onboarding.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/india_compliance.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/india_compliance.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_pos.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_pos.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_hospital.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_hospital.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_pharma.git",
-    "branch": "stable/0.78"
+    "url": "https://github.com/bizinternal/biz_pharma.git",
+    "branch": "jenkins"
   }
 ]

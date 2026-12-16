@@ -1,50 +1,50 @@
 [
   {
-    "url": "https://github.com/bizaxl/erpnext.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/erpnext.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/hrms.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/hrms.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/payments.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/payments.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_hospitality.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_hospitality.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/onboarding.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/onboarding.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/india_compliance.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/india_compliance.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_pos.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_pos.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_billing.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_billing.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/frappe_watsapp.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/frappe_watsapp.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/bizocr.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/bizocr.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_fnb.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_fnb.git",
+    "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_leisure.git",
-    "branch": "main"
+    "url": "https://github.com/bizinternal/biz_leisure.git",
+    "branch": "jenkins"
   }
 ]
