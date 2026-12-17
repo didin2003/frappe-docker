@@ -19,7 +19,7 @@ pipeline {
             token: 'bizaxl',
             causeString: 'Push to $WEBHOOK_APP ($WEBHOOK_REF)',
             regexpFilterText: '$WEBHOOK_REF',
-            regexpFilterExpression: '^refs/heads/.+$'
+            regexpFilterExpression: '^refs/heads/jenkins$'
         )
     }
 
