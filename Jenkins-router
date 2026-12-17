@@ -15,7 +15,7 @@ pipeline {
             token: 'frappe-apps',
             causeString: 'Push to $WEBHOOK_APP ($WEBHOOK_REF)',
             regexpFilterText: '$WEBHOOK_REF',
-            regexpFilterExpression: '^refs/heads/main$',   // same branch your bench-apps/*.json use
+            regexpFilterExpression: '^refs/heads/jenkins$',   // same branch your bench-apps/*.json use
             printContributedVariables: true
         )
     }
