@@ -25,8 +25,9 @@ pipeline {
             steps {
                 checkout scm
                 script {
-                    env.CHANGED_APP = params.APP_NAME ?: env.WEBHOOK_APP
-                    if (!env.CHANGED_APP) { error 'No app name given' }
+                    def app = params.APP_NAME ?: (env.WEBHOOK_APP ?: '')
+                    if (!app.trim() || app == 'null') { error 'No app name. Check the webhook payload (content type must be application/json)' }
+                    env.CHANGED_APP = app
                     echo "Changed app: ${env.CHANGED_APP}"
 
                     def out = sh(returnStdout: true, script: '''
