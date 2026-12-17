@@ -32,15 +32,15 @@
     "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/print_designer.git",
+    "url": "https://github.com/bizinternal/print_designer.git",
     "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/helpdesk.git",
+    "url": "https://github.com/bizinternal/helpdesk.git",
     "branch": "jenkins"
   },
   {
-    "url": "https://github.com/bizaxl/biz_pharma.git",
+    "url": "https://github.com/bizinternal/biz_pharma.git",
     "branch": "jenkins"
   }
 ]
