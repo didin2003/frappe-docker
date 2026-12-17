@@ -16,7 +16,7 @@ pipeline {
                 [key: 'WEBHOOK_APP', value: '$.repository.name'],
                 [key: 'WEBHOOK_REF', value: '$.ref']
             ],
-            token: 'frappe-build',
+            token: 'bizaxl',
             causeString: 'Push to $WEBHOOK_APP ($WEBHOOK_REF)',
             regexpFilterText: '$WEBHOOK_REF',
             regexpFilterExpression: '^refs/heads/.+$'
