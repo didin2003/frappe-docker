@@ -33,14 +33,14 @@
   },
   {
     "url": "https://github.com/bizaxl/print_designer.git",
-    "branch": "main"
+    "branch": "jenkins"
   },
   {
     "url": "https://github.com/bizaxl/helpdesk.git",
-    "branch": "main"
+    "branch": "jenkins"
   },
   {
     "url": "https://github.com/bizaxl/biz_pharma.git",
-    "branch": "stable/0.78"
+    "branch": "jenkins"
   }
 ]
