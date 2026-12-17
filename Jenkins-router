@@ -56,7 +56,12 @@ pipeline {
                         batch.each { b ->
                             jobs[b] = {
                                 build job: 'Production-setup',
-                                      parameters: [string(name: 'BENCH', value: b)]
+                                    wait: true,
+                                    propagate: false,
+                                    parameters: [
+                                        string(name: 'APP_NAME', value: env.CHANGED_APP),
+	                                string(name: 'BRANCH', value: 'jenkins')
+				    ]
                             }
                         }
                         parallel jobs
