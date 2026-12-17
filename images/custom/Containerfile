@@ -123,7 +123,7 @@ RUN apt-get update \
 USER frappe
 
 ARG FRAPPE_BRANCH=main
-ARG FRAPPE_PATH=https://github.com/bizaxl/frappe.git
+ARG FRAPPE_PATH=https://github.com/bizinternal/frappe.git
 ARG CACHE_BUST=""
 
 RUN --mount=type=secret,id=apps_json,target=/opt/frappe/apps.json,uid=1000,gid=1000 \
