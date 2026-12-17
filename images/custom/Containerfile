@@ -122,7 +122,7 @@ RUN apt-get update \
 
 USER frappe
 
-ARG FRAPPE_BRANCH=main
+ARG FRAPPE_BRANCH=jenkins
 ARG FRAPPE_PATH=https://github.com/bizinternal/frappe.git
 ARG CACHE_BUST=""
 
