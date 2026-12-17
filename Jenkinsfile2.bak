@@ -1,0 +1,182 @@
+pipeline {
+    agent any
+
+    options {
+        lock(resource: 'docker-build-host')   // one run at a time, so the cache is never deleted during another build
+    }
+
+    parameters {
+        string(name: 'APP_NAME', defaultValue: '', description: 'Manual runs only, e.g. biz_pharma or frappe')
+        string(name: 'BRANCH',   defaultValue: '', description: 'Manual runs only, e.g. develop')
+    }
+
+    triggers {
+        GenericTrigger(
+            genericVariables: [
+                [key: 'WEBHOOK_APP', value: '$.repository.name'],
+                [key: 'WEBHOOK_REF', value: '$.ref']
+            ],
+            token: 'bizaxl',
+            causeString: 'Push to $WEBHOOK_APP ($WEBHOOK_REF)',
+            regexpFilterText: '$WEBHOOK_REF',
+            regexpFilterExpression: '^refs/heads/jenkins$'
+        )
+    }
+
+    environment {
+        ECR_REGISTRY = '290664756271.dkr.ecr.us-east-1.amazonaws.com'
+        IMAGE_TAG    = "${BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Clean Workspace') { steps { cleanWs() } }
+        stage('Checkout')        { steps { checkout scm } }
+
+        stage('Detect benches') {
+            steps {
+                script {
+                    env.CHANGED_APP    = params.APP_NAME ?: (env.WEBHOOK_APP ?: '')
+                    env.CHANGED_BRANCH = params.BRANCH ?: (env.WEBHOOK_REF ?: '').replaceFirst('^refs/heads/', '')
+                    if (!env.CHANGED_APP || !env.CHANGED_BRANCH) { error 'App name or branch is missing' }
+                    currentBuild.displayName = "#${BUILD_NUMBER} ${env.CHANGED_APP}@${env.CHANGED_BRANCH}"
+
+                    env.AFFECTED = sh(returnStdout: true, script: '''
+                        if [ "$CHANGED_APP" = "frappe" ]; then
+                          ls bench-apps/*.json | xargs -n1 basename | sed 's/\\.json$//'
+                        else
+                          for f in bench-apps/*.json; do
+                            if jq -e --arg app "$CHANGED_APP" --arg br "$CHANGED_BRANCH" \
+                                 'any(.[]; (.url | test("/" + $app + "(\\\\.git)?$")) and .branch == $br)' "$f" >/dev/null; then
+                              basename "$f" .json
+                            fi
+                          done
+                        fi
+                    ''').trim()
+
+                    if (env.AFFECTED) {
+                        echo "Affected benches: ${env.AFFECTED.replace('\n', ', ')}"
+                    } else {
+                        echo "No bench uses ${env.CHANGED_APP} on branch ${env.CHANGED_BRANCH}. Nothing to build."
+                    }
+                }
+            }
+        }
+
+        stage('Clean build cache') {
+            when { expression { env.AFFECTED?.trim() } }
+            steps {
+                sh '''
+                    echo "Deleting the build cache"
+                    docker buildx prune -af
+                '''
+            }
+        }
+
+        stage('Build and Push') {
+            when { expression { env.AFFECTED?.trim() } }
+            steps {
+                script {
+                    def built  = []
+                    def failed = []
+                    def jobs   = [:]
+                    env.AFFECTED.split('\n').each { bench ->
+                        jobs[bench] = {
+                            stage("build-${bench}") {
+                                try {
+                                    withCredentials([
+                                        usernamePassword(credentialsId: 'github-bizaxl',
+                                            usernameVariable: 'GITHUB_USERNAME', passwordVariable: 'GITHUB_TOKEN'),
+                                        usernamePassword(credentialsId: 'aws-ecr',
+                                            usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')
+                                    ]) {
+                                        sh """
+                                            set -e
+                                            IMAGE=${ECR_REGISTRY}/frappe-${bench}:${IMAGE_TAG}
+
+                                            docker buildx build \\
+                                              --no-cache \\
+                                              --progress=plain \\
+                                              --build-arg CACHE_BUST=${IMAGE_TAG} \\
+                                              --secret id=apps_json,src=bench-apps/${bench}.json \\
+                                              --secret id=github_token,env=GITHUB_TOKEN \\
+                                              -f images/custom/Containerfile \\
+                                              -t \$IMAGE \\
+                                              .
+
+                                            export AWS_DEFAULT_REGION=us-east-1
+                                            export DOCKER_CONFIG=\$(mktemp -d)
+                                            aws ecr get-login-password | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+                                            docker push \$IMAGE
+                                            rm -rf "\$DOCKER_CONFIG"
+                                        """
+                                    }
+                                    built << bench
+                                } catch (err) {
+                                    failed << bench
+                                    echo "Bench ${bench} failed: ${err}"
+                                }
+                            }
+                        }
+                    }
+                    parallel jobs
+
+                    env.BUILT  = built.join(' ')
+                    env.FAILED = failed.join(' ')
+                    if (!built)  { error("All benches failed: ${env.FAILED}") }
+                    if (failed)  { unstable("Failed benches: ${env.FAILED}") }
+                }
+            }
+        }
+
+        stage('Update Helm Image') {
+            when { expression { env.BUILT?.trim() } }
+            steps {
+                lock('gitops-dev-push') {
+                    withCredentials([usernamePassword(credentialsId: 'git-cred',
+                                     usernameVariable: 'GIT_USERNAME', passwordVariable: 'GIT_TOKEN')]) {
+                        sh '''
+                            set -e
+                            rm -rf frappe-helm
+                            git clone https://${GIT_USERNAME}:${GIT_TOKEN}@github.com/didin2003/frappe-helm.git
+                            cd frappe-helm/erpnext/
+
+                            for bench in $BUILT; do
+                              f="values-${bench}.yaml"
+                              test -f "$f" || { echo "$f not found"; exit 1; }
+                              echo "Updating $f to ${IMAGE_TAG}"
+                              IMAGE_FULL_NAME="${ECR_REGISTRY}/frappe-${bench}" \
+                                yq -i '.image.repository = strenv(IMAGE_FULL_NAME) | .image.tag = strenv(IMAGE_TAG)' "$f"
+                              git add "$f"
+                            done
+
+                            git config user.name  "Didin PG"
+                            git config user.email "didinpg8080@gmail.com"
+                            git commit -m "ci: ${CHANGED_APP}@${CHANGED_BRANCH} -> ${BUILT} tag ${IMAGE_TAG}"
+
+                            n=0
+                            until git push origin main; do
+                              n=$((n+1)); [ $n -ge 5 ] && exit 1
+                              git pull --rebase origin main
+                            done
+                        '''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker image prune -f || true'
+            script {
+                if (env.AFFECTED?.trim()) {
+                    emailext attachLog: true,
+                        subject: "${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.CHANGED_APP}@${env.CHANGED_BRANCH})",
+                        body: "Built: ${env.BUILT}<br>Failed: ${env.FAILED}<br>URL: ${env.BUILD_URL}",
+                        to: 'didinpg8080@gmail.com',
+                        mimeType: 'text/html'
+                }
+            }
+        }
+    }
+}
