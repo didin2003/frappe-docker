@@ -55,7 +55,7 @@ pipeline {
                         def jobs = [:]
                         batch.each { b ->
                             jobs[b] = {
-                                build job: 'frappe-bench-build',
+                                build job: 'Production-setup',
                                       parameters: [string(name: 'BENCH', value: b)]
                             }
                         }
