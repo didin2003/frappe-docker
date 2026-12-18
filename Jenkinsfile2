@@ -6,19 +6,6 @@ pipeline {
         string(name: 'BRANCH', defaultValue: '', description: 'Manual runs only, e.g. jenkins')
     }
 
-    triggers {
-        GenericTrigger(
-            genericVariables: [
-                [key: 'WEBHOOK_APP', value: '$.repository.name'],
-                [key: 'WEBHOOK_REF', value: '$.ref']
-            ],
-            token: 'bizaxl',
-            causeString: 'Push to $WEBHOOK_APP ($WEBHOOK_REF)',
-            regexpFilterText: '$WEBHOOK_REF',
-            regexpFilterExpression: '^refs/heads/jenkins$'
-        )
-    }
-
     environment {
         ECR_REGISTRY = '290664756271.dkr.ecr.us-east-1.amazonaws.com'
         IMAGE_TAG = "${BUILD_NUMBER}"
